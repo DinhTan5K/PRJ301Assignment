@@ -20,16 +20,16 @@ public class CustomerManagementServlet extends HttpServlet {
 
 
 
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-
-        UserDAOImpl userDAO = new UserDAOImpl();
-        List<User> getAllUser = userDAO.getAllUsers();
-        request.setAttribute("getAllUsers", getAllUser);
-        RequestDispatcher requestDispatcher = request.getRequestDispatcher("/customerManagement.jsp");
-        requestDispatcher.forward(request, response);
-    }
+  //  @Override
+//    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+//            throws ServletException, IOException {
+//
+//        UserDAOImpl userDAO = new UserDAOImpl();
+//        List<User> getAllUser = userDAO.getAllUsers();
+//        request.setAttribute("getAllUsers", getAllUser);
+//        RequestDispatcher requestDispatcher = request.getRequestDispatcher("/customerManagement.jsp");
+//        requestDispatcher.forward(request, response);
+//    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)

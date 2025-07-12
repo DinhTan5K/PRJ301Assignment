@@ -1,90 +1,48 @@
 package Model;
 
-import java.util.List;
+import java.sql.Timestamp;
 
 public class Order {
     private int orderId;
-    private String customerName;
-    private String orderDate;
-    private long totalAmount;
+    private int userId;
+    private Timestamp orderDate;
+    private double totalMoney;
     private String status;
-    private String description;
-    private List<OrderItem> details;
-    private boolean isLoggedIn;
-
-    public Order(int orderId, String customerName, String orderDate, long totalAmount, String status, String description) {
-        this.orderId = orderId;
-        this.customerName = customerName;
-        this.orderDate = orderDate;
-        this.totalAmount = totalAmount;
-        this.status = status;
-        this.description = description;
-    }
-
-    public Order() {
-    }
 
     public int getOrderId() {
         return orderId;
     }
-
-    public String getCustomerName() {
-        return customerName;
+    public void setOrderId(int orderId) {
+        this.orderId = orderId;
     }
 
-    public String getOrderDate() {
+    public int getUserId() {
+        return userId;
+    }
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    public Timestamp getOrderDate() {
         return orderDate;
+    }
+    public void setOrderDate(Timestamp orderDate) {
+        this.orderDate = orderDate;
+    }
+
+    public double getTotalMoney() {
+        return totalMoney;
+    }
+    public void setTotalMoney(double totalMoney) {
+        this.totalMoney = totalMoney;
     }
 
     public String getStatus() {
         return status;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
 
-    public String getDescription() {
-        return description;
-    }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setOrderId(int orderId) {
-        this.orderId = orderId;
-    }
-
-    public void setCustomerName(String customerName) {
-        this.customerName = customerName;
-    }
-
-    public void setOrderDate(String orderDate) {
-        this.orderDate = orderDate;
-    }
-
-    public void setTotalAmount(long totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-    public long getTotalAmount() {
-        return totalAmount;
-    }
-
-    public List<OrderItem> getDetails() {
-        return details;
-    }
-
-    public void setDetails(List<OrderItem> details) {
-        this.details = details;
-    }
-
-    public boolean isLoggedIn() {
-        return isLoggedIn;
-    }
-
-    public void setLoggedIn(boolean loggedIn) {
-        isLoggedIn = loggedIn;
-    }
 }

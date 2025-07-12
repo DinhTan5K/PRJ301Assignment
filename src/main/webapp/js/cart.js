@@ -95,25 +95,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-document.querySelector('#loginModal form').onsubmit = async function(e) {
-    e.preventDefault();
-    const formData = new FormData(this);
-    const response = await fetch('login', {
-        method: 'POST',
-        body: formData
-    });
-    const data = await response.json();
-    if (data.success) {
-        localStorage.setItem('jwt', data.token);
-        if( data.isAdmin) {
-            window.location.href = 'ayxkix';
-        } else {
-            window.location.href = 'menu';
-        }
-    } else {
-        alert('Login failed: ' + (data.errorMessage || 'Unknown error'));
-    }
-};
+
 
 function addToCart(productId, productName, image, price) {
     const jwt = localStorage.getItem('jwt');

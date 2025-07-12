@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/search.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script>    const CONTEXT_PATH = "${pageContext.request.contextPath}";
+    console.log("CONTEXT_PATH:", CONTEXT_PATH);
     </script>
     <script>
         function filterMenu(type) {
@@ -42,19 +43,21 @@
             if (isJwtValid(jwt)) {
                 fetch('menu', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'getUserCart', jwt })
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'getUserCart', jwt})
                 })
                     .then(res => res.json())
                     .then(cartItems => {
                         const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-                        document.getElementById('cart-count').textContent = totalQuantity; });
+                        document.getElementById('cart-count').textContent = totalQuantity;
+                    });
             } else {
                 const cart = JSON.parse(sessionStorage.getItem('cart')) || [];
                 document.getElementById('cart-count').textContent = cart.length;
             }
         }
-        window.onload = function() {
+
+        window.onload = function () {
             const jwt = localStorage.getItem('jwt');
             const loginBtn = document.querySelector('.login-btn');
 
@@ -70,8 +73,8 @@
                     loginBtn.onclick = openLoginModal;
                 }
             }
-            document.getElementById("foodInput").addEventListener("keyup", function() {
-                fetchResults(function(food) {
+            document.getElementById("foodInput").addEventListener("keyup", function () {
+                fetchResults(function (food) {
                     addToCart(food.id.toString(), food.name, food.img, food.price.toFixed(0).toString());
                 });
             });
@@ -88,19 +91,33 @@
                 return false;
             }
         }
+
         function openLoginModal() {
+            const jwt = localStorage.getItem('jwt');
+            if (isJwtValid(jwt)) {
+                // Đã đăng nhập → không cần hiển thị form nữa
+                alert("Bạn đã đăng nhập!");
+                return;
+            }
+
             document.getElementById('loginModal').style.display = 'block';
         }
+
+
+
         function closeLoginModal() {
             document.getElementById('loginModal').style.display = 'none';
         }
+
         function openForgotPassword() {
             document.getElementById('forgotPasswordModal').style.display = 'block';
         }
+
         function closeForgotPassword() {
             document.getElementById('forgotPasswordModal').style.display = 'none';
         }
-        window.onclick = function(event) {
+
+        window.onclick = function (event) {
             const modal = document.getElementById('loginModal');
             if (event.target === modal) {
                 closeLoginModal();
@@ -110,20 +127,57 @@
                 closeLoggedModal();
             }
         }
+
         function logout() {
             localStorage.removeItem('jwt');
             document.querySelector('.login-btn').innerHTML = 'Login';
             document.getElementById('loggedModal').style.display = 'none';
             updateCartCount();
-            window.location.href = '/menu';
+            window.location.href = CONTEXT_PATH + '/menu';
+        }
+
+        function initMenuPage() {
+            const jwt = localStorage.getItem('jwt');
+            const loginBtn = document.querySelector('.login-btn');
+
+            if (jwt && isJwtValid(jwt)) {
+                // Đã đăng nhập thì ẩn modal và đổi nút
+                if (loginBtn) {
+                    loginBtn.innerHTML = '<i class="fa-solid fa-user" style="font-size: 15px"></i>';
+                    loginBtn.onclick = openUserModal;
+                }
+
+                // Ẩn luôn form login để user không đăng nhập lại nữa
+                document.getElementById('loginModal').style.display = 'none';
+
+                fetch(CONTEXT_PATH + '/GetUserInfoServlet', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({jwt})
+                }).then(res => res.json()).then(data => {
+                    if (data && data.full_name) {
+                        document.getElementById('userFullName').textContent = "Xin chào " + data.full_name;
+                    }
+                });
+
+            } else {
+                // Chưa đăng nhập
+                if (loginBtn) {
+                    loginBtn.innerHTML = 'Login';
+                    loginBtn.onclick = openLoginModal;
+                }
+            }
+
+            filterMenu('starter');
+            updateCartCount();
         }
 
 
-
-
     </script>
+
+
 </head>
-<body>
+<body onload="initMenuPage()">
 <header>
     <div class="logo">
         <img src="images/logo.png" alt="Mam Mam Logo">
@@ -189,31 +243,34 @@
     </div>
 </footer>
 
-<div id="loginModal" class="modal" style="display: none;">
-    <div class="modal-content">
-        <span class="close" onclick="closeLoginModal()">&times;</span>
-        <img src="images/logo.png" alt="Mam Mam Logo" class="modal-logo">
-        <h1 class="modal-title">MĂM MĂM</h1>
-        <h2 class="modal-subtitle">VUI LÒNG ĐĂNG NHẬP</h2>
-        <form action="login" method="post">
-            <label>Username</label>
-            <input type="text" name="username" placeholder="Số điện thoại/ Gmail" required>
-            <label>Password</label>
-            <input type="password" name="password" required>
-            <button type="submit">Submit</button>
-        </form>
-        <p class="register">
-            Bạn chưa có tài khoản? <a href="register.jsp"><strong>Đăng ký ngay</strong></a>
-        </p>
+
+    <div id="loginModal" class="modal" style="display: block;">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <img src="images/logo.png" alt="Mam Mam Logo" class="modal-logo">
+            <h1 class="modal-title">MĂM MĂM</h1>
+            <h2 class="modal-subtitle">VUI LÒNG ĐĂNG NHẬP</h2>
+            <form id="loginForm">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Số điện thoại/ Gmail" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Submit</button>
+            </form>
+            <p class="register">
+                Bạn chưa có tài khoản? <a href="register.jsp"><strong>Đăng ký ngay</strong></a>
+            </p>
+        </div>
     </div>
-</div>
+
+
 
 <div id="loggedModal" class="modal" style="display: none;">    <div class="modal-content">
         <span class="close" onclick="closeLoggedModal()">&times;</span>
         <img src="images/logo.png" alt="Mam Mam Logo" class="modal-logo">
-        <h2 class="modal-subtitle">TÀI KHOẢN CỦA BẠN</h2>
+        <h2 class="modal-subtitle" id="userFullName">TÀI KHOẢN CỦA BẠN</h2>
         <div class="user-options" style="justify-content: center; align-items: center;">
-            <button class="option-btn" onclick="window.location.href='settings.jsp'" style="justify-content: center; align-items: center;">
+            <button class="option-btn" onclick="window.location.href='settingsUser.jsp'" style="justify-content: center; align-items: center;">
                 <i class="fa-solid fa-gear"></i>
                 Cài đặt tài khoản
             </button>
@@ -244,12 +301,48 @@
     <button class="checkout-btn" onclick="window.location.href='/checkout'">Checkout</button>
 </div>
 
-<script>
-
-
-</script>
 <script src="js/cart.js"></script>
 <script src="js/search.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function (e) {
+                e.preventDefault(); // ngăn submit mặc định
+
+                const formData = new FormData(loginForm);
+                const username = formData.get('username');
+                const password = formData.get('password');
+
+                fetch('login', {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            localStorage.setItem('jwt', data.token);
+                            document.getElementById('loginModal').style.display = 'none';
+
+                            if (data.isAdmin) {
+                                window.location.href = 'admin_home.jsp?token=' + data.token;
+                            } else if (data.isEmployee) {
+                                window.location.href = 'employeeOrders.jsp?token=' + data.token;
+                            } else {
+                                window.location.href = 'menu?token=' + data.token;
+                            }
+                        } else {
+                            alert("Đăng nhập thất bại: " + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert("Lỗi khi đăng nhập.");
+                    });
+            });
+        }
+    });
+</script>
 
 </body>
 </html>

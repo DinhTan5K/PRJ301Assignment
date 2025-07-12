@@ -12,7 +12,7 @@ public class Employee implements Serializable {
     private String email;
     private String phone;
     private String address;
-    private Date hireDate;   // hoặc LocalDate
+    private Date hireDate;
     private String position;
     private long   salary;
     private String status;

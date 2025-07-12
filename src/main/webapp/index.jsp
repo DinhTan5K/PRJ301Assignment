@@ -194,13 +194,13 @@
             const data = await response.json();
             if (data.success) {
                 localStorage.setItem('jwt', data.token);
-                if( data.isAdmin) {
-                    window.location.href = 'ayxkix';
+                if (data.isAdmin) {
+                    window.location.href = 'admin_home.jsp?token=' + data.token;
+                } else if (data.isEmployee) {
+                    window.location.href = 'employeeOrders.jsp?token=' + data.token;
                 } else {
-                    window.location.href = 'menu';
+                    window.location.href = 'menu?token=' + data.token;
                 }
-            } else {
-                alert('Login failed: ' + (data.errorMessage || 'Unknown error'));
             }
         };
 

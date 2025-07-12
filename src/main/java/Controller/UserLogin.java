@@ -22,27 +22,28 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
     String username = request.getParameter("username");
     String password = request.getParameter("password");
     UserDAOImpl userDAO = new UserDAOImpl();
-    response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");
+    response.setContentType("application/json;charset=UTF-8");
     PrintWriter out = response.getWriter();
 
     System.out.println("Attempting to log in with username: " + username);
     User user = userDAO.loginUser(username, password);
     Admin admin = userDAO.loginAdmin(username, password);
+    Employee employee = userDAO.loginEmployee(username, password);
 
-    if (user != null) {
-        String token = JwtUtils.generateToken(username, "User");
-        System.out.println("Token generated: " + token);
-        out.print("{\"success\":true, \"token\":\"" + token + "\"}");
-    }
-    else if (admin != null) {
+    if (admin != null) {
         String token = JwtUtils.generateToken(username, "Admin");
-        System.out.println("Token generated for admin: " + token);
         out.print("{\"success\":true, \"token\":\"" + token + "\", \"isAdmin\":true}");
-    }
-    else {
+    } else if (employee != null) {
+        String token = JwtUtils.generateToken(username, "Employee");
+        out.print("{\"success\":true, \"token\":\"" + token + "\", \"isEmployee\":true}");
+    } else if (user != null) {
+        String token = JwtUtils.generateToken(username, "User");
+        out.print("{\"success\":true, \"token\":\"" + token + "\"}");
+    } else {
         out.print("{\"success\":false, \"message\":\"Invalid credentials\"}");
     }
+
 
     out.flush();
 }

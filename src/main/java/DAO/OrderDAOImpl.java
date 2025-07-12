@@ -10,10 +10,59 @@ import java.util.List;
 
 public class OrderDAOImpl {
 
+//Connection con = new Dbconnect().getConnection();
+public boolean updateOrderStatus(int orderId, String status) {
+    String sql = "UPDATE Orders SET status = ? WHERE order_id = ?";
+    try (Connection con = new Dbconnect().getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, status);
+        ps.setInt(2, orderId);
+
+        int rows = ps.executeUpdate();
+        System.out.println("Rows affected: " + rows);  // In ra console để debug
+        return rows > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        return false;
+    }
+}
 
 
 
+    public List<Order> getOrdersByUserId(int userId) {
+        List<Order> orders = new ArrayList<>();
+        String sql = "SELECT * FROM Orders WHERE user_id = ? ORDER BY order_date DESC";
 
+        try (Dbconnect db = new Dbconnect();
+             java.sql.Connection con = db.getConnection();
+             java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Order order = new Order();
+                order.setOrderId(rs.getInt("order_id"));
+                System.out.println("Fetching order ID: " + rs.getInt("order_id"));
+                order.setUserId(rs.getInt("user_id"));
+                System.out.println("Fetching user ID: " + rs.getInt("user_id"));
+                order.setOrderDate(rs.getTimestamp("order_date"));
+                System.out.println("Fetching order date: " + rs.getTimestamp("order_date"));
+                order.setTotalMoney(rs.getDouble("total_money"));
+                System.out.println("Fetching total money: " + rs.getDouble("total_money"));
+                order.setStatus(rs.getString("status"));
+                System.out.println("Fetching order status: " + rs.getString("status"));
+                orders.add(order);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return orders;
+    }
 
     public String getOrderByEachMonth() {
         String sql = "SELECT MONTH(order_date) AS month, SUM(total_money) AS total_money " +
@@ -259,50 +308,50 @@ private Product mapResultSetToProduct(java.sql.ResultSet rs) throws java.sql.SQL
     return product;
 }
 
-    public List<Order> getOrderForThisWeek()
-    {
-        String sql = "SELECT o.order_id, u.full_name, o.order_date, o.total_money, o.status, o.description " +
-                "FROM Orders o JOIN Users u ON o.user_id = u.user_id " +
-                "WHERE o.status = N'Đã giao' AND DATEDIFF(WEEK, o.order_date, GETDATE()) = 0";;
-        String sql2 = "SELECT * FROM OrdersGuest WHERE status = N'Đã giao' AND DATEDIFF(WEEK, order_date, GETDATE()) = 0";
-        List<Order> orders = new ArrayList<>();
-        try (Dbconnect db = new Dbconnect();
-             Connection con = db.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             PreparedStatement ps2 = con.prepareStatement(sql2);
-             ResultSet rs = ps.executeQuery();
-             ResultSet rs2 = ps2.executeQuery()) {
-
-            while (rs.next()) {
-                Order order = new Order();
-                order.setOrderId(rs.getInt("order_id"));
-                order.setCustomerName(rs.getString("full_name"));
-                order.setOrderDate(rs.getString("order_date"));
-                order.setTotalAmount(rs.getLong("total_money"));
-                order.setStatus(rs.getString("status"));
-                order.setDescription(rs.getString("description"));
-                order.setLoggedIn(true);
-                orders.add(order);
-            }
-
-            while (rs2.next()) {
-                Order order = new Order();
-                order.setOrderId(rs2.getInt("order_id"));
-                order.setCustomerName(rs2.getString("guest_name"));
-                order.setOrderDate(rs2.getString("order_date"));
-                order.setTotalAmount(rs2.getLong("total_money"));
-                order.setStatus(rs2.getString("status"));
-                order.setDescription(rs2.getString("description"));
-                order.setLoggedIn(false);
-                orders.add(order);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-
-        return orders;
-    }
+//    public List<Order> getOrderForThisWeek()
+//    {
+//        String sql = "SELECT o.order_id, u.full_name, o.order_date, o.total_money, o.status, o.description " +
+//                "FROM Orders o JOIN Users u ON o.user_id = u.user_id " +
+//                "WHERE o.status = N'Đã giao' AND DATEDIFF(WEEK, o.order_date, GETDATE()) = 0";;
+//        String sql2 = "SELECT * FROM OrdersGuest WHERE status = N'Đã giao' AND DATEDIFF(WEEK, order_date, GETDATE()) = 0";
+//        List<Order> orders = new ArrayList<>();
+//        try (Dbconnect db = new Dbconnect();
+//             Connection con = db.getConnection();
+//             PreparedStatement ps = con.prepareStatement(sql);
+//             PreparedStatement ps2 = con.prepareStatement(sql2);
+//             ResultSet rs = ps.executeQuery();
+//             ResultSet rs2 = ps2.executeQuery()) {
+//
+//            while (rs.next()) {
+//                Order order = new Order();
+//                order.setOrderId(rs.getInt("order_id"));
+//                order.setCustomerName(rs.getString("full_name"));
+//                order.setOrderDate(rs.getString("order_date"));
+//                order.setTotalAmount(rs.getLong("total_money"));
+//                order.setStatus(rs.getString("status"));
+//                order.setDescription(rs.getString("description"));
+//                order.setLoggedIn(true);
+//                orders.add(order);
+//            }
+//
+//            while (rs2.next()) {
+//                Order order = new Order();
+//                order.setOrderId(rs2.getInt("order_id"));
+//                order.setCustomerName(rs2.getString("guest_name"));
+//                order.setOrderDate(rs2.getString("order_date"));
+//                order.setTotalAmount(rs2.getLong("total_money"));
+//                order.setStatus(rs2.getString("status"));
+//                order.setDescription(rs2.getString("description"));
+//                order.setLoggedIn(false);
+//                orders.add(order);
+//            }
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//
+//
+//        return orders;
+//    }
 
 public List<OrderItem> getOrderItems(int orderId) {
     String sql = "SELECT p.product_name, p.image, od.quantity, od.unit_price " +
@@ -360,49 +409,49 @@ public List<OrderItem> getGuestOrderItems(int orderId) {
     return orderItems;
 }
 
-    public List<Order> getAllOrders()
-    {
-        String sql = "SELECT o.order_id, u.full_name, o.order_date, o.total_money, o.status, o.description " +
-                "FROM Orders o JOIN Users u ON o.user_id = u.user_id " +
-                "WHERE o.status = N'Đã giao'";
-        String sql2 = "SELECT * FROM OrdersGuest WHERE status = N'Đã giao'";
-        List<Order> orders = new ArrayList<>();
-        try (Dbconnect db = new Dbconnect();
-             Connection con = db.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             PreparedStatement ps2 = con.prepareStatement(sql2);
-             ResultSet rs = ps.executeQuery();
-             ResultSet rs2 = ps2.executeQuery()) {
-
-            while (rs.next()) {
-                Order order = new Order();
-                order.setOrderId(rs.getInt("order_id"));
-                order.setCustomerName(rs.getString("full_name"));
-                order.setOrderDate(rs.getString("order_date"));
-                order.setTotalAmount(rs.getLong("total_money"));
-                order.setStatus(rs.getString("status"));
-                order.setDescription(rs.getString("description"));
-                order.setLoggedIn(true);
-                orders.add(order);
-            }
-
-            while (rs2.next()) {
-                Order order = new Order();
-                order.setOrderId(rs2.getInt("order_id"));
-                order.setCustomerName(rs2.getString("guest_name"));
-                order.setOrderDate(rs2.getString("order_date"));
-                order.setTotalAmount(rs2.getLong("total_money"));
-                order.setStatus(rs2.getString("status"));
-                order.setDescription(rs2.getString("description"));
-                order.setLoggedIn(false);
-                orders.add(order);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return orders;
-    }
+//    public List<Order> getAllOrders()
+//    {
+//        String sql = "SELECT o.order_id, u.full_name, o.order_date, o.total_money, o.status, o.description " +
+//                "FROM Orders o JOIN Users u ON o.user_id = u.user_id " +
+//                "WHERE o.status = N'Đã giao'";
+//        String sql2 = "SELECT * FROM OrdersGuest WHERE status = N'Đã giao'";
+//        List<Order> orders = new ArrayList<>();
+//        try (Dbconnect db = new Dbconnect();
+//             Connection con = db.getConnection();
+//             PreparedStatement ps = con.prepareStatement(sql);
+//             PreparedStatement ps2 = con.prepareStatement(sql2);
+//             ResultSet rs = ps.executeQuery();
+//             ResultSet rs2 = ps2.executeQuery()) {
+//
+//            while (rs.next()) {
+//                Order order = new Order();
+//                order.setOrderId(rs.getInt("order_id"));
+//                order.setCustomerName(rs.getString("full_name"));
+//                order.setOrderDate(rs.getString("order_date"));
+//                order.setTotalAmount(rs.getLong("total_money"));
+//                order.setStatus(rs.getString("status"));
+//                order.setDescription(rs.getString("description"));
+//                order.setLoggedIn(true);
+//                orders.add(order);
+//            }
+//
+//            while (rs2.next()) {
+//                Order order = new Order();
+//                order.setOrderId(rs2.getInt("order_id"));
+//                order.setCustomerName(rs2.getString("guest_name"));
+//                order.setOrderDate(rs2.getString("order_date"));
+//                order.setTotalAmount(rs2.getLong("total_money"));
+//                order.setStatus(rs2.getString("status"));
+//                order.setDescription(rs2.getString("description"));
+//                order.setLoggedIn(false);
+//                orders.add(order);
+//            }
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//
+//        return orders;
+//    }
 
 
 

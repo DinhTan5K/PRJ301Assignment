@@ -51,6 +51,60 @@ public class UserDAOImpl {
         return false;
     }
 
+    public boolean updateUserInfo(String oldUsername, String full_name, String email, String phone, String address,
+                                  String newUsername, String newPassword) {
+        String sql = "UPDATE Users SET full_name = ?, email = ?, phone = ?, address = ?, username = ?, password = ? WHERE username = ?";
+        try (Dbconnect db = new Dbconnect();
+             Connection con = db.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, full_name);
+            ps.setString(2, email);
+            ps.setString(3, phone);
+            ps.setString(4, address);
+            ps.setString(5, newUsername);
+            ps.setString(6, newPassword);
+            ps.setString(7, oldUsername);
+
+            int rows = ps.executeUpdate();
+            return rows > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+
+    public User getUserByUsername(String username) {
+        String sql = "SELECT username, password, full_name, email, phone, address FROM Users WHERE username = ?";
+
+        try (Dbconnect db = new Dbconnect();
+             java.sql.Connection con = db.getConnection();
+             java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                User user = new User();
+                user.setUsername(rs.getString("username"));
+                user.setPassword(rs.getString("password"));
+                user.setFull_name(rs.getString("full_name"));
+                user.setEmail(rs.getString("email"));
+                user.setPhone(rs.getString("phone"));
+                user.setAddress(rs.getString("address"));
+                return user;
+            } else {
+                System.out.println("Không có dữ liệu cho username: " + username);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+
     public User loginUser(String username, String password) {
         String sql = "select * from Users where username = ? and password = ?";
         try (Dbconnect db = new Dbconnect();
@@ -95,6 +149,38 @@ public class UserDAOImpl {
                 admin.setEmail(rs.getString("email"));
                 admin.setPhone(rs.getString("phone"));
                 return admin;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    public Employee loginEmployee(String username, String password) {
+        String sql = "SELECT * FROM Employee WHERE username = ? AND password = ?";
+        try (Dbconnect db = new Dbconnect();
+             Connection con = db.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ps.setString(2, password);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                Employee emp = new Employee();
+                emp.setEmployeeId(rs.getInt("employee_id"));
+                emp.setUsername(rs.getString("username"));
+                emp.setPassword(rs.getString("password"));
+                emp.setFullName(rs.getString("full_name"));
+                emp.setEmail(rs.getString("email"));
+                emp.setPhone(rs.getString("phone"));
+                emp.setAddress(rs.getString("address"));
+                emp.setHireDate(rs.getDate("hire_date"));  // hoặc dùng Date nếu muốn
+                emp.setPosition(rs.getString("position"));
+
+                return emp;
             }
 
         } catch (Exception e) {
@@ -188,49 +274,49 @@ public class UserDAOImpl {
         }
         return  products;
     }
-
-    public List<User> getAllUsers() {
-        List<User> users = new ArrayList<>();
-        String sql = """
-        SELECT 
-            u.user_id,
-            u.full_name AS name,
-            u.username,
-            u.password,
-            u.full_name,
-            u.email,
-            u.phone,
-            u.address,
-            COALESCE(SUM(o.total_money), 0) AS total_spent
-        FROM dbo.Users u
-        LEFT JOIN dbo.Orders o ON u.user_id = o.user_id
-        GROUP BY 
-            u.user_id, u.username, u.password, u.full_name, u.email, u.phone, u.address
-    """;
-
-        try (Dbconnect db = new Dbconnect();
-             java.sql.Connection con = db.getConnection();
-             java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
-
-            java.sql.ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                User user = new User();
-                user.setId(rs.getInt("user_id"));
-                user.setFullName(rs.getString("name"));
-                user.setEmail(rs.getString("email"));
-                user.setPhoneNumber(rs.getString("phone"));
-                user.setTotalSpent(rs.getLong("total_spent"));
-                user.setAddress(rs.getString("address"));
-                user.setUsername(rs.getString("username"));
-                user.setPassword(rs.getString("password"));
-                users.add(user);
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return users;
-    }
+//
+//    public List<User> getAllUsers() {
+//        List<User> users = new ArrayList<>();
+//        String sql = """
+//        SELECT
+//            u.user_id,
+//            u.full_name AS name,
+//            u.username,
+//            u.password,
+//            u.full_name,
+//            u.email,
+//            u.phone,
+//            u.address,
+//            COALESCE(SUM(o.total_money), 0) AS total_spent
+//        FROM dbo.Users u
+//        LEFT JOIN dbo.Orders o ON u.user_id = o.user_id
+//        GROUP BY
+//            u.user_id, u.username, u.password, u.full_name, u.email, u.phone, u.address
+//    """;
+//
+//        try (Dbconnect db = new Dbconnect();
+//             java.sql.Connection con = db.getConnection();
+//             java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
+//
+//            java.sql.ResultSet rs = ps.executeQuery();
+//            while (rs.next()) {
+//                User user = new User();
+//                user.setId(rs.getInt("user_id"));
+//                user.setFullName(rs.getString("name"));
+//                user.setEmail(rs.getString("email"));
+//                user.setPhoneNumber(rs.getString("phone"));
+//                user.setTotalSpent(rs.getLong("total_spent"));
+//                user.setAddress(rs.getString("address"));
+//                user.setUsername(rs.getString("username"));
+//                user.setPassword(rs.getString("password"));
+//                users.add(user);
+//            }
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//        return users;
+//    }
 
 
 

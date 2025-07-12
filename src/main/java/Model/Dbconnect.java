@@ -10,7 +10,7 @@ public class Dbconnect implements AutoCloseable {
 
     public Dbconnect() {
         this.ds.setUser("sa");
-        this.ds.setPassword("123");
+        this.ds.setPassword("1234");
         this.ds.setPortNumber(1433);
         this.ds.setDatabaseName("PRJAssignment");
         this.ds.setTrustServerCertificate(true);

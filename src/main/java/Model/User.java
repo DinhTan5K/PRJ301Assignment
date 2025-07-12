@@ -4,21 +4,25 @@ public class User {
     private int id;
     private String username;
     private String password;
-    private String fullName;
+    private String full_name;
     private String email;
-    private String phoneNumber;
+    private String phone;
     private String address;
-    private long totalSpent;
-
-
-    public User(int id, String username, String password) {
-        this.id = id;
-        this.username = username;
-        this.password = password;
-    }
 
     public User() {
     }
+
+    public User(int id, String username, String password, String full_name, String email, String phone, String address) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.full_name = full_name;
+        this.email = email;
+        this.phone = phone;
+        this.address = address;
+    }
+
+    // Getter - Setter đầy đủ
 
     public int getId() {
         return id;
@@ -44,12 +48,12 @@ public class User {
         this.password = password;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getFull_name() {
+        return full_name;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setFull_name(String full_name) {
+        this.full_name = full_name;
     }
 
     public String getEmail() {
@@ -60,12 +64,12 @@ public class User {
         this.email = email;
     }
 
-    public String getPhoneNumber() {
-        return phoneNumber;
+    public String getPhone() {
+        return phone;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getAddress() {
@@ -74,13 +78,5 @@ public class User {
 
     public void setAddress(String address) {
         this.address = address;
-    }
-
-    public long getTotalSpent() {
-        return totalSpent;
-    }
-
-    public void setTotalSpent(long totalSpent) {
-        this.totalSpent = totalSpent;
     }
 }
